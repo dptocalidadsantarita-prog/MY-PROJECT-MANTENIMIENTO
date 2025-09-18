@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario de Mantenimiento</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --text-color: #333;
+            --light-bg: #f8f9fa;
+            --border-color: #e0e0e0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header-with-logos {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: var(--primary-color);
+        }
+        
+        .logo-left, .logo-right {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .logo-img {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            font-size: 12px;
+            text-align: center;
+            padding: 5px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .logo-text {
+            color: white;
+            font-size: 0.8rem;
+            text-align: center;
+            max-width: 100px;
+        }
+        
+        .header-center {
+            color: white;
+            text-align: center;
+        }
+        
+        .header-center h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .header-center p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .app-icon {
+            width: 70px;
+            height: 70px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: var(--primary-color);
+            font-size: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tabs {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .tab {
+            padding: 15px 20px;
+            cursor: pointer;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        @media (min-width: 900px) {
+            .main-content {
+                flex-direction: row;
+            }
+        }
+        
+        .calendar-section {
+            flex: 1;
+            padding: 15px;
+        }
+        
+        .maintenance-section {
+            flex: 1;
+            padding: 15px;
+            border-left: 1px solid var(--border-color);
+        }
+        
+        .calendar {
+            background: var(--light-bg);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .calendar-header h2 {
+            color: var(--primary-color);
+            font-size: 1.4rem;
+        }
+        
+        .calendar-nav {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .calendar-nav button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+        
+        .day {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .day:hover {
+            background: #e6e6ff;
+        }
+        
+        .day.current {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .day.has-entries::after {
+            content: "";
+            position: absolute;
+            bottom: 4px;
+            width: 6px;
+            height: 6px;
+            background: var(--accent-color);
+            border-radius: 50%;
+        }
+        
+        .day.selected {
+            border: 2px solid var(--primary-color);
+            font-weight: bold;
+        }
+        
+        .day.other-month {
+            color: #aaa;
+        }
+        
+        .maintenance {
+            background: var(--light-bg);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .maintenance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .maintenance-header h2 {
+            color: var(--primary-color);
+            font-size: 1.4rem;
+        }
+        
+        .selected-date {
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+        
+        .maintenance-type {
+            margin-bottom: 20px;
+        }
+        
+        .maintenance-type select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+        }
+        
+        .tasks {
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .task {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .task input[type="checkbox"] {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .task label {
+            flex: 1;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        
+        .task.completed label {
+            text-decoration: line-through;
+            color: #888;
+        }
+        
+        .progress {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-color);
+            border-radius: 5px;
+            transition: width 0.5s;
+        }
+        
+        .maintenance-description {
+            margin-bottom: 20px;
+        }
+        
+        .maintenance-description textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        
+        .technician {
+            margin-bottom: 20px;
+        }
+        
+        .technician input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn:hover {
+            background: #1a2530;
+        }
+        
+        .btn-secondary {
+            background: #f1f3f4;
+            color: #5f6368;
+            margin-top: 10px;
+        }
+        
+        .btn-secondary:hover {
+            background: #e8eaed;
+        }
+        
+        .customization-panel {
+            background: var(--light-bg);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .custom-task {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .custom-task input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+        
+        .frequency-select {
+            width: 120px;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+        
+        .custom-task button {
+            background: #ff4757;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            padding: 20px;
+        }
+        
+        @media (max-width: 900px) {
+            .maintenance-section {
+                border-left: none;
+                border-top: 1px solid var(--border-color);
+                margin-top: 20px;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .header-with-logos {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+        
+        @media (max-width: 500px) {
+            .header-center h1 {
+                font-size: 1.5rem;
+            }
+            
+            .day {
+                height: 35px;
+                font-size: 0.9rem;
+            }
+            
+            .logo-img {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-with-logos">
+            <div class="logo-left">
+                <div class="logo-img">LOGO EMPRESA</div>
+                <div class="logo-text">Sistema de Mantenimiento</div>
+            </div>
+            
+            <div class="header-center">
+                <h1>Calendario de Mantenimiento</h1>
+                <p>Programación y control de actividades de mantenimiento</p>
+            </div>
+            
+            <div class="logo-right">
+                <div class="logo-img">ANALIZADOR</div>
+                <div class="logo-text">Equipo de Análisis</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="calendar">Calendario</div>
+            <div class="tab" data-tab="customize">Personalizar</div>
+        </div>
+        
+        <div class="tab-content active" id="calendar-tab">
+            <div class="main-content">
+                <div class="calendar-section">
+                    <div class="calendar">
+                        <div class="calendar-header">
+                            <h2 id="current-month">Septiembre 2023</h2>
+                            <div class="calendar-nav">
+                                <button id="prev-month"><i class="fas fa-chevron-left"></i></button>
+                                <button id="next-month"><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                        
+                        <div class="weekdays">
+                            <div>Lun</div>
+                            <div>Mar</div>
+                            <div>Mié</div>
+                            <div>Jue</div>
+                            <div>Vie</div>
+                            <div>Sáb</div>
+                            <div>Dom</div>
+                        </div>
+                        
+                        <div class="days" id="calendar-days">
+                            <!-- Los días se generarán con JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="maintenance-section">
+                    <div class="maintenance">
+                        <div class="maintenance-header">
+                            <h2>Registro de Mantenimiento</h2>
+                            <div class="selected-date" id="selected-date">18 de Septiembre, 2023</div>
+                        </div>
+                        
+                        <div class="technician">
+                            <input type="text" id="technician-name" placeholder="Nombre del técnico responsable">
+                        </div>
+                        
+                        <div class="maintenance-type">
+                            <select id="maintenance-frequency">
+                                <option value="diario">Mantenimiento Diario</option>
+                                <option value="semanal">Mantenimiento Semanal</option>
+                                <option value="mensual">Mantenimiento Mensual</option>
+                                <option value="trimestral">Mantenimiento Trimestral</option>
+                                <option value="semestral">Mantenimiento Semestral</option>
+                            </select>
+                        </div>
+                        
+                        <div class="tasks" id="tasks-container">
+                            <!-- Las tareas se generarán con JavaScript -->
+                        </div>
+                        
+                        <div class="progress">
+                            <div class="progress-header">
+                                <span>Progreso del mantenimiento</span>
+                                <span id="progress-percent">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="maintenance-description">
+                            <textarea id="maintenance-notes" placeholder="Descripción del mantenimiento realizado..."></textarea>
+                        </div>
+                        
+                        <button class="btn" id="save-btn">
+                            <i class="fas fa-save"></i> Guardar Registro
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="customize-tab">
+            <div class="customization-panel">
+                <h2>Personaliza tus actividades de mantenimiento</h2>
+                <p>Añade, edita o elimina las actividades de mantenimiento:</p>
+                
+                <div id="custom-tasks-container">
+                    <!-- Las tareas personalizadas se generarán con JavaScript -->
+                </div>
+                
+                <button class="btn" id="add-task-btn">
+                    <i class="fas fa-plus"></i> Añadir Nueva Actividad
+                </button>
+                
+                <button class="btn btn-secondary" id="save-custom-btn">
+                    <i class="fas fa-check"></i> Guardar Personalización
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Sistema de Mantenimiento &copy; 2023 - Control y programación de actividades de mantenimiento</p>
+    </footer>
+
+    <script>
+        // Variables globales
+        let currentDate = new Date();
+        let selectedDate = new Date();
+        let entries = {};
+        let customTasks = [
+            {text: "Revisión de componentes principales", frequency: "diario"},
+            {text: "Limpieza de filtros", frequency: "semanal"},
+            {text: "Calibración de instrumentos", frequency: "mensual"},
+            {text: "Revisión de conexiones eléctricas", frequency: "mensual"},
+            {text: "Lubricación de partes móviles", frequency: "trimestral"},
+            {text: "Reemplazo de componentes desgastados", frequency: "semestral"},
+            {text: "Actualización de software", frequency: "semestral"}
+        ];
+        
+        // Frecuencias de mantenimiento
+        const frequencies = [
+            {value: "diario", text: "Diario"},
+            {value: "semanal", text: "Semanal"},
+            {value: "mensual", text: "Mensual"},
+            {value: "trimestral", text: "Trimestral"},
+            {value: "semestral", text: "Semestral"}
+        ];
+        
+        // Elementos DOM
+        const currentMonthElement = document.getElementById('current-month');
+        const calendarDaysElement = document.getElementById('calendar-days');
+        const selectedDateElement = document.getElementById('selected-date');
+        const tasksContainer = document.getElementById('tasks-container');
+        const progressPercent = document.getElementById('progress-percent');
+        const progressFill = document.getElementById('progress-fill');
+        const prevMonthButton = document.getElementById('prev-month');
+        const nextMonthButton = document.getElementById('next-month');
+        const saveButton = document.getElementById('save-btn');
+        const maintenanceNotes = document.getElementById('maintenance-notes');
+        const maintenanceFrequency = document.getElementById('maintenance-frequency');
+        const technicianName = document.getElementById('technician-name');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const customTasksContainer = document.getElementById('custom-tasks-container');
+        const addTaskButton = document.getElementById('add-task-btn');
+        const saveCustomButton = document.getElementById('save-custom-btn');
+        
+        // Inicializar la aplicación
+        function init() {
+            generateCalendar();
+            updateMaintenance();
+            setupEventListeners();
+            loadFromLocalStorage();
+            renderCustomTasks();
+        }
+        
+        // Generar el calendario
+        function generateCalendar() {
+            // Limpiar el calendario
+            calendarDaysElement.innerHTML = '';
+            
+            // Obtener el mes y año actual
+            const month = currentDate.getMonth();
+            const year = currentDate.getFullYear();
+            
+            // Actualizar el encabezado del mes
+            const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+                               "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Dicienda"];
+            currentMonthElement.textContent = `${monthNames[month]} ${year}`;
+            
+            // Obtener el primer día del mes y el último día del mes
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            
+            // Obtener el último día del mes anterior
+            const prevLastDay = new Date(year, month, 0).getDate();
+            
+            // Días de la semana (0 = Domingo, 1 = Lunes, ...)
+            let firstDayIndex = firstDay.getDay();
+            firstDayIndex = firstDayIndex === 0 ? 6 : firstDayIndex - 1; // Ajustar para que la semana comience en lunes
+            
+            // Generar los días del mes anterior
+            for (let i = firstDayIndex; i > 0; i--) {
+                const day = document.createElement('div');
+                day.classList.add('day', 'other-month');
+                day.textContent = prevLastDay - i + 1;
+                calendarDaysElement.appendChild(day);
+            }
+            
+            // Generar los días del mes actual
+            for (let i = 1; i <= lastDay.getDate(); i++) {
+                const day = document.createElement('div');
+                day.classList.add('day');
+                day.textContent = i;
+                
+                // Comprobar si es el día actual
+                const dayDate = new Date(year, month, i);
+                if (isToday(dayDate)) {
+                    day.classList.add('current');
+                }
+                
+                // Comprobar si es el día seleccionado
+                if (isSelectedDay(dayDate)) {
+                    day.classList.add('selected');
+                }
+                
+                // Comprobar si hay entradas para este día
+                const dateString = formatDate(dayDate);
+                if (entries[dateString] && (entries[dateString].tasks || entries[dateString].notes)) {
+                    day.classList.add('has-entries');
+                }
+                
+                // Añadir evento de clic
+                day.addEventListener('click', () => selectDay(dayDate));
+                
+                calendarDaysElement.appendChild(day);
+            }
+            
+            // Calcular cuántos días del próximo mes mostrar
+            const totalDays = firstDayIndex + lastDay.getDate();
+            const nextDays = 42 - totalDays; // 6 filas de 7 días = 42 celdas
+            
+            // Generar los días del próximo mes
+            for (let i = 1; i <= nextDays; i++) {
+                const day = document.createElement('div');
+                day.classList.add('day', 'other-month');
+                day.textContent = i;
+                calendarDaysElement.appendChild(day);
+            }
+        }
+        
+        // Comprobar si una fecha es hoy
+        function isToday(date) {
+            const today = new Date();
+            return date.getDate() === today.getDate() &&
+                   date.getMonth() === today.getMonth() &&
+                   date.getFullYear() === today.getFullYear();
+        }
+        
+        // Comprobar si una fecha es la seleccionada
+        function isSelectedDay(date) {
+            return date.getDate() === selectedDate.getDate() &&
+                   date.getMonth() === selectedDate.getMonth() &&
+                   date.getFullYear() === selectedDate.getFullYear();
+        }
+        
+        // Formatear fecha como YYYY-MM-DD
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const day = date.getDate().toString().padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+        
+        // Seleccionar un día
+        function selectDay(date) {
+            selectedDate = date;
+            generateCalendar();
+            updateMaintenance();
+        }
+        
+        // Actualizar el mantenimiento para la fecha seleccionada
+        function updateMaintenance() {
+            // Actualizar la fecha seleccionada
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            selectedDateElement.textContent = selectedDate.toLocaleDateString('es-ES', options);
+            
+            // Cargar las entradas para esta fecha
+            const dateString = formatDate(selectedDate);
+            const dayEntries = entries[dateString] || { tasks: {}, notes: "", frequency: "diario", technician: "" };
+            
+            // Establecer valores en los campos
+            maintenanceFrequency.value = dayEntries.frequency || "diario";
+            maintenanceNotes.value = dayEntries.notes || "";
+            technicianName.value = dayEntries.technician || "";
+            
+            // Limpiar el contenedor de tareas
+            tasksContainer.innerHTML = '';
+            
+            // Obtener la frecuencia seleccionada
+            const selectedFrequency = maintenanceFrequency.value;
+            
+            // Generar las tareas personalizadas según la frecuencia
+            customTasks.forEach((task, index) => {
+                if (task.frequency === selectedFrequency) {
+                    const taskId = `task-${index}`;
+                    
+                    const taskElement = document.createElement('div');
+                    taskElement.classList.add('task');
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.id = taskId;
+                    checkbox.checked = dayEntries.tasks[taskId] || false;
+                    
+                    const label = document.createElement('label');
+                    label.htmlFor = taskId;
+                    label.textContent = task.text;
+                    
+                    taskElement.appendChild(checkbox);
+                    taskElement.appendChild(label);
+                    
+                    if (checkbox.checked) {
+                        taskElement.classList.add('completed');
+                    }
+                    
+                    tasksContainer.appendChild(taskElement);
+                }
+            });
+            
+            // Si no hay tareas para esta frecuencia, mostrar mensaje
+            if (tasksContainer.children.length === 0) {
+                tasksContainer.innerHTML = '<p>No hay actividades programadas para este tipo de mantenimiento.</p>';
+            }
+            
+            // Actualizar la barra de progreso
+            updateProgressBar();
+        }
+        
+        // Actualizar la barra de progreso
+        function updateProgressBar() {
+            const dateString = formatDate(selectedDate);
+            const dayEntries = entries[dateString] || { tasks: {} };
+            
+            // Contar tareas completadas
+            const totalTasks = tasksContainer.querySelectorAll('.task').length;
+            let completedTasks = 0;
+            
+            for (const taskId in dayEntries.tasks) {
+                if (dayEntries.tasks[taskId]) {
+                    completedTasks++;
+                }
+            }
+            
+            // Calcular porcentaje
+            const percent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+            
+            // Actualizar UI
+            progressPercent.textContent = `${percent}%`;
+            progressFill.style.width = `${percent}%`;
+        }
+        
+        // Renderizar tareas personalizadas
+        function renderCustomTasks() {
+            customTasksContainer.innerHTML = '';
+            
+            customTasks.forEach((task, index) => {
+                const taskElement = document.createElement('div');
+                taskElement.classList.add('custom-task');
+                
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = task.text;
+                input.placeholder = "Describe la actividad de mantenimiento";
+                
+                const select = document.createElement('select');
+                select.classList.add('frequency-select');
+                
+                frequencies.forEach(freq => {
+                    const option = document.createElement('option');
+                    option.value = freq.value;
+                    option.textContent = freq.text;
+                    option.selected = task.frequency === freq.value;
+                    select.appendChild(option);
+                });
+                
+                const deleteButton = document.createElement('button');
+                deleteButton.innerHTML = '<i class="fas fa-times"></i>';
+                deleteButton.addEventListener('click', () => {
+                    customTasks.splice(index, 1);
+                    renderCustomTasks();
+                });
+                
+                input.addEventListener('change', (e) => {
+                    customTasks[index].text = e.target.value;
+                });
+                
+                select.addEventListener('change', (e) => {
+                    customTasks[index].frequency = e.target.value;
+                });
+                
+                taskElement.appendChild(input);
+                taskElement.appendChild(select);
+                taskElement.appendChild(deleteButton);
+                
+                customTasksContainer.appendChild(taskElement);
+            });
+        }
+        
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Navegación del calendario
+            prevMonthButton.addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() - 1);
+                generateCalendar();
+            });
+            
+            nextMonthButton.addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                generateCalendar();
+            });
+            
+            // Cambio de frecuencia de mantenimiento
+            maintenanceFrequency.addEventListener('change', updateMaintenance);
+            
+            // Guardar entradas cuando se cambia una casilla
+            tasksContainer.addEventListener('change', (e) => {
+                if (e.target.type === 'checkbox') {
+                    saveEntries();
+                }
+            });
+            
+            // Guardar cuando se cambian las notas o el técnico
+            maintenanceNotes.addEventListener('change', saveEntries);
+            technicianName.addEventListener('change', saveEntries);
+            
+            // Botón de guardar
+            saveButton.addEventListener('click', saveEntries);
+            
+            // Tabs
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    
+                    // Activar tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(tc => tc.classList.remove('active'));
+                    
+                    tab.classList.add('active');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+            
+            // Añadir nueva tarea
+            addTaskButton.addEventListener('click', () => {
+                customTasks.push({text: "Nueva actividad", frequency: "diario"});
+                renderCustomTasks();
+            });
+            
+            // Guardar personalización
+            saveCustomButton.addEventListener('click', () => {
+                localStorage.setItem('customTasks', JSON.stringify(customTasks));
+                alert('¡Personalización guardada!');
+                updateMaintenance();
+                
+                // Volver al calendario
+                document.querySelector('[data-tab="calendar"]').classList.add('active');
+                document.getElementById('calendar-tab').classList.add('active');
+            });
+        }
+        
+        // Guardar entradas en el almacenamiento local
+        function saveEntries() {
+            const dateString = formatDate(selectedDate);
+            const checkboxes = tasksContainer.querySelectorAll('input[type="checkbox"]');
+            
+            if (!entries[dateString]) {
+                entries[dateString] = { tasks: {}, notes: "", frequency: "diario", technician: "" };
+            }
+            
+            entries[dateString].frequency = maintenanceFrequency.value;
+            entries[dateString].notes = maintenanceNotes.value;
+            entries[dateString].technician = technicianName.value;
+            
+            checkboxes.forEach(checkbox => {
+                entries[dateString].tasks[checkbox.id] = checkbox.checked;
+                
+                // Actualizar clase de tarea completada
+                const task = checkbox.closest('.task');
+                if (checkbox.checked) {
+                    task.classList.add('completed');
+                } else {
+                    task.classList.remove('completed');
+                }
+            });
+            
+            // Guardar en localStorage
+            localStorage.setItem('maintenanceEntries', JSON.stringify(entries));
+            
+            // Actualizar la barra de progreso
+            updateProgressBar();
+            
+            // Regenerar el calendario para actualizar los indicadores
+            generateCalendar();
+            
+            // Mostrar mensaje de confirmación
+            alert('¡Registro de mantenimiento guardado!');
+        }
+        
+        // Cargar desde localStorage
+        function loadFromLocalStorage() {
+            const savedEntries = localStorage.getItem('maintenanceEntries');
+            if (savedEntries) {
+                entries = JSON.parse(savedEntries);
+            }
+            
+            const savedCustomTasks = localStorage.getItem('customTasks');
+            if (savedCustomTasks) {
+                customTasks = JSON.parse(savedCustomTasks);
+            }
+            
+            generateCalendar();
+            updateMaintenance();
+        }
+        
+        // Iniciar la aplicación
+        init();
+    </script>
+</body>
+</html>
